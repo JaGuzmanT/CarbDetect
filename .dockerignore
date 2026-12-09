@@ -1,0 +1,32 @@
+# Entornos virtuales, Git, secretos y datos de entrenamiento (no entran al contenedor)
+.git
+.gitignore
+.gitattributes
+**/.gitattributes
+.env
+.env.*
+.agents
+CarbDetect/
+venv/
+.venv/
+Dataset_CARB_YOLO/
+
+# Pesos de entrenamiento originales (el contenedor usa model/best_l3_openvino_model)
+model/best_l3.pt
+model/*.onnx
+
+# Pruebas y documentación interna
+tests/
+docs/
+README.md
+
+# Temporales, respaldos y logs locales
+static/uploads/*
+static/results/*
+static/backups/
+data/backups/
+data/*.lock
+*.log
+*.pyc
+__pycache__/
+**/__pycache__/

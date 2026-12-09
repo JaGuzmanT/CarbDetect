@@ -1,0 +1,896 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio | CarboScan AI{% endblock %}
+{% block page_title_key %}title.home{% endblock %}
+
+{% block content %}
+<!-- Portada editorial con referencia de laboratorio -->
+<section class="hero-split" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <h1 id="hero-title" data-i18n="hero.title">Detección automatizada de carbonatación en concreto</h1>
+        <p class="hero-lead" data-i18n="hero.lead">
+            Inspecciona fotografías y videos de núcleos de concreto tratados con fenolftaleína.
+            El modelo YOLOv8 delimita las zonas carbonatadas y alcalinas sanas con métricas de confianza por detección.
+        </p>
+
+        <div class="hero-actions">
+            <a href="#upload-section" class="btn btn-primary">
+                <i class="fa-solid fa-microscope" aria-hidden="true"></i>
+                <span data-i18n="hero.ctaAnalyze">Analizar muestra</span>
+            </a>
+            <a href="{{ url_for('demos') }}" class="btn btn-secondary">
+                <i class="fa-regular fa-images" aria-hidden="true"></i>
+                <span data-i18n="hero.ctaDemos">Explorar galería de ejemplos</span>
+            </a>
+        </div>
+
+        <dl class="hero-specs">
+            <div class="spec-item">
+                <dt class="spec-label" data-i18n="hero.specArchLabel">Arquitectura</dt>
+                <dd class="spec-value" translate="no">YOLOv8</dd>
+            </div>
+            <div class="spec-item">
+                <dt class="spec-label" data-i18n="hero.specMapLabel">Precisión validada (mAP@0.5)</dt>
+                <dd class="spec-value">&gt; 92&nbsp;%</dd>
+            </div>
+            <div class="spec-item">
+                <dt class="spec-label" data-i18n="hero.specFormatsLabel">Formatos admitidos</dt>
+                <dd class="spec-value"><span data-i18n="hero.specMaxPrefix">Hasta</span> {{ max_size | default(100) }}&nbsp;MB</dd>
+            </div>
+        </dl>
+    </div>
+
+    <figure class="specimen-plate motion-card">
+        <div class="specimen-plate-header">
+            <span class="specimen-plate-title" data-i18n="hero.plateTitle">Ensayo de referencia con fenolftaleína</span>
+            <span class="specimen-plate-code" translate="no">ConcreteCARB</span>
+        </div>
+        <div class="specimen-media-frame">
+            <img src="{{ url_for('static', filename='Images/Sample_Processed/PXL_20240502_200413428.jpg') }}"
+                 alt="Núcleo de concreto tratado con fenolftaleína con detección automática de zona carbonatada mediante YOLOv8"
+                 width="800"
+                 height="600"
+                 fetchpriority="high">
+        </div>
+        <figcaption class="specimen-legend">
+            <div class="legend-entry">
+                <span class="swatch-dot swatch-dot--carbonated" aria-hidden="true"></span>
+                <div>
+                    <span class="legend-title" data-i18n="hero.legendCarbTitle">Concreto carbonatado</span>
+                    <span class="legend-detail" data-i18n="hero.legendCarbDetail">pH &lt; 9.5 (incoloro)</span>
+                </div>
+            </div>
+            <div class="legend-entry">
+                <span class="swatch-dot swatch-dot--alkaline" aria-hidden="true"></span>
+                <div>
+                    <span class="legend-title" data-i18n="hero.legendHealthyTitle">Concreto sano alcalino</span>
+                    <span class="legend-detail" data-i18n="hero.legendHealthyDetail">pH &ge; 9.5 (magenta)</span>
+                </div>
+            </div>
+        </figcaption>
+    </figure>
+</section>
+
+<!-- Sección interactiva: Ciencia de la carbonatación en el concreto -->
+<section id="carbonation-science" class="section-block" aria-labelledby="carb-science-title">
+    <div class="section-heading-row">
+        <div>
+            <h2 id="carb-science-title" class="section-heading" data-i18n="carb.heading">¿Qué es la carbonatación en el concreto y por qué detectarla?</h2>
+            <p class="section-subcopy" data-i18n="carb.subcopy">Explora interactivamente el avance del dióxido de carbono desde la superficie hasta el acero de refuerzo y comprende el papel del ensayo con fenolftaleína.</p>
+        </div>
+    </div>
+
+    <div class="carbonation-lab">
+        <!-- Panel explicativo con pestañas interactivas -->
+        <article class="carb-explainer-panel reveal-card" style="--stagger: 0;">
+            <div class="topic-tabs" role="tablist" aria-label="Fundamentos de la carbonatación">
+                <button type="button" class="topic-tab" role="tab" id="tab-what" aria-selected="true" data-topic="what" data-i18n="carb.tabWhat">¿Qué es?</button>
+                <button type="button" class="topic-tab" role="tab" id="tab-how" aria-selected="false" data-topic="how" data-i18n="carb.tabHow">¿Cómo ocurre?</button>
+                <button type="button" class="topic-tab" role="tab" id="tab-why" aria-selected="false" data-topic="why" data-i18n="carb.tabWhy">¿Por qué detectarla?</button>
+            </div>
+
+            <div class="topic-content" id="carb-topic-panel" role="tabpanel" aria-labelledby="tab-what">
+                <h3 id="topic-title" data-i18n="carb.whatTitle">Pérdida progresiva de alcalinidad en la matriz de cemento</h3>
+                <p id="topic-body" data-i18n="carb.whatBody">El concreto recién endurecido mantiene un pH altamente alcalino (entre 12.5 y 13.5) que protege químicamente al acero de refuerzo. La carbonatación ocurre cuando el CO₂ atmosférico neutraliza esa alcalinidad, reduciendo el pH por debajo de 9.5.</p>
+                <div class="topic-callout" id="topic-fact" data-i18n="carb.whatFact">
+                    En la prueba con fenolftaleína, el concreto sano vira a magenta intenso y el concreto carbonatado permanece incoloro.
+                </div>
+            </div>
+
+            <div class="reaction-strip">
+                <span data-i18n="carb.metricReaction">Reacción dominante</span>
+                <span class="reaction-formula" translate="no">Ca(OH)₂ + CO₂ → CaCO₃ + H₂O</span>
+            </div>
+        </article>
+
+        <!-- Simulador interactivo del corte transversal del concreto -->
+        <article class="carb-simulator-panel reveal-card" style="--stagger: 1;">
+            <div class="sim-header">
+                <h3 data-i18n="carb.simTitle">Simulador del frente de carbonatación (c = 25 mm)</h3>
+                <span class="sim-year-readout" id="sim-year-label">10 años</span>
+            </div>
+
+            <div class="sim-svg-stage">
+                <svg class="sim-svg" viewBox="0 0 520 195" role="img" aria-label="Corte transversal interactivo de concreto mostrando avance de carbonatación y posición del acero de refuerzo">
+                    <defs>
+                        <pattern id="concrete-pores" width="24" height="24" patternUnits="userSpaceOnUse">
+                            <circle cx="5" cy="7" r="1.2" fill="rgba(24,23,21,0.16)"/>
+                            <circle cx="17" cy="4" r="0.9" fill="rgba(24,23,21,0.12)"/>
+                            <circle cx="12" cy="18" r="1.4" fill="rgba(24,23,21,0.14)"/>
+                            <circle cx="21" cy="14" r="1" fill="rgba(24,23,21,0.1)"/>
+                        </pattern>
+                    </defs>
+
+                    <!-- Aire / CO2 superior -->
+                    <rect x="0" y="0" width="520" height="36" fill="transparent"/>
+                    <text x="16" y="22" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="600" fill="currentColor" id="svg-surface-text">Superficie expuesta (CO₂)</text>
+                    <g stroke="#b45309" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+                        <line x1="275" y1="8" x2="275" y2="28"/><polyline points="270,23 275,28 280,23" fill="none"/>
+                        <line x1="345" y1="8" x2="345" y2="28"/><polyline points="340,23 345,28 350,23" fill="none"/>
+                        <line x1="415" y1="8" x2="415" y2="28"/><polyline points="410,23 415,28 420,23" fill="none"/>
+                        <line x1="485" y1="8" x2="485" y2="28"/><polyline points="480,23 485,28 490,23" fill="none"/>
+                    </g>
+
+                    <!-- Bloque de concreto base (Zona alcalina magenta pH >= 9.5) -->
+                    <rect x="16" y="38" width="488" height="136" rx="6" fill="#9e1955" opacity="0.84"/>
+
+                    <!-- Zona carbonatada que avanza desde la superficie (incolora / gris concreto) -->
+                    <rect id="svg-carb-rect" x="16" y="38" width="488" height="44" rx="4" fill="#c7c2b6"/>
+
+                    <!-- Textura mineral sobre el concreto -->
+                    <rect x="16" y="38" width="488" height="136" rx="6" fill="url(#concrete-pores)"/>
+
+                    <!-- Línea del frente de carbonatación -->
+                    <line id="svg-front-line" x1="16" y1="82" x2="504" y2="82" stroke="#d97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+
+                    <!-- Recubrimiento c = 25 mm (y = 38 + 82 = 120) -->
+                    <line x1="16" y1="120" x2="504" y2="120" stroke="rgba(255,255,255,0.45)" stroke-width="1" stroke-dasharray="3 4"/>
+
+                    <!-- Varillas de acero de refuerzo en c = 25 mm -->
+                    <g id="svg-rebar-group">
+                        <circle id="rebar-ring-1" cx="150" cy="128" r="15" fill="none" stroke="#6ee7b7" stroke-width="3"/>
+                        <circle cx="150" cy="128" r="11" fill="#4b5563" stroke="#1f2937" stroke-width="1.5"/>
+
+                        <circle id="rebar-ring-2" cx="260" cy="128" r="15" fill="none" stroke="#6ee7b7" stroke-width="3"/>
+                        <circle cx="260" cy="128" r="11" fill="#4b5563" stroke="#1f2937" stroke-width="1.5"/>
+
+                        <circle id="rebar-ring-3" cx="370" cy="128" r="15" fill="none" stroke="#6ee7b7" stroke-width="3"/>
+                        <circle cx="370" cy="128" r="11" fill="#4b5563" stroke="#1f2937" stroke-width="1.5"/>
+                    </g>
+
+                    <!-- Etiquetas sobre la sección -->
+                    <text id="svg-carb-label" x="28" y="60" font-size="11.5" font-family="IBM Plex Sans, sans-serif" font-weight="600" fill="#181715">Zona carbonatada (incolora)</text>
+                    <text id="svg-alk-label" x="28" y="164" font-size="11.5" font-family="IBM Plex Sans, sans-serif" font-weight="600" fill="#ffffff">Zona sana alcalina (magenta)</text>
+                    <text id="svg-rebar-label" x="394" y="132" font-size="11" font-family="IBM Plex Mono, monospace" font-weight="600" fill="#ffffff">c = 25 mm</text>
+                </svg>
+            </div>
+
+            <div class="sim-controls">
+                <div class="sim-slider-row">
+                    <label for="carb-years-slider" data-i18n="carb.simSliderLabel">Tiempo de exposición ambiental</label>
+                    <span class="sim-year-readout" id="sim-formula-readout" translate="no">d_c = 13.3 mm</span>
+                </div>
+                <input type="range"
+                       id="carb-years-slider"
+                       class="sim-range"
+                       min="0"
+                       max="50"
+                       step="1"
+                       value="10">
+
+                <div class="stage-presets" role="group" aria-label="Etapas de exposición">
+                    <button type="button" class="stage-btn" data-years="0" aria-pressed="false" data-i18n="carb.stage0">0 años: Alcalino</button>
+                    <button type="button" class="stage-btn" data-years="10" aria-pressed="true" data-i18n="carb.stage10">10 años: Difusión</button>
+                    <button type="button" class="stage-btn" data-years="25" aria-pressed="false" data-i18n="carb.stage25">25 años: Avance</button>
+                    <button type="button" class="stage-btn" data-years="45" aria-pressed="false" data-i18n="carb.stage45">45 años: Riesgo en acero</button>
+                </div>
+            </div>
+
+            <div class="sim-metrics-grid" aria-live="polite">
+                <div class="sim-metric">
+                    <span class="sim-metric-label" data-i18n="carb.metricDepth">Profundidad estimada (d_c)</span>
+                    <span class="sim-metric-val" id="sim-depth-val">13.3 mm</span>
+                </div>
+                <div class="sim-metric">
+                    <span class="sim-metric-label" data-i18n="carb.metricPh">pH junto al acero</span>
+                    <span class="sim-metric-val" id="sim-ph-val">12.6</span>
+                </div>
+                <div class="sim-metric">
+                    <span class="sim-metric-label" data-i18n="carb.metricStatus">Estado del acero</span>
+                    <span class="sim-metric-val sim-metric-val--safe" id="sim-status-val" data-i18n="carb.statusSafe">Protegido (pasivo)</span>
+                </div>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- Flujo técnico en 3 etapas -->
+<section class="section-block" aria-labelledby="workflow-title">
+    <div class="section-heading-row">
+        <div>
+            <h2 id="workflow-title" class="section-heading" data-i18n="workflow.heading">Flujo de inspección en tres etapas</h2>
+            <p class="section-subcopy" data-i18n="workflow.subcopy">Del registro fotográfico o de video al resumen cuantitativo de detecciones en un solo entorno.</p>
+        </div>
+    </div>
+
+    <div class="workflow-grid">
+        <article class="workflow-step motion-card reveal-card" style="--stagger: 0;">
+            <div class="step-header">
+                <span class="step-index">01</span>
+                <i class="fa-solid fa-file-arrow-up step-icon" aria-hidden="true"></i>
+            </div>
+            <h3 data-i18n="workflow.step1Title">Carga de imagen o video</h3>
+            <p data-i18n="workflow.step1Body">Admite fotografías de alta resolución y secuencias de video de hasta {{ max_size | default(100) }}&nbsp;MB con validación automática de formato y tamaño.</p>
+            <div class="spec-chip-row">
+                <span class="spec-chip" translate="no">JPG / PNG / WEBP</span>
+                <span class="spec-chip" translate="no">MP4 / AVI / MOV</span>
+            </div>
+        </article>
+
+        <article class="workflow-step workflow-step--accent motion-card reveal-card" style="--stagger: 1;">
+            <div class="step-header">
+                <span class="step-index">02</span>
+                <i class="fa-solid fa-crosshairs step-icon" aria-hidden="true"></i>
+            </div>
+            <h3 data-i18n="workflow.step2Title">Inferencia con YOLOv8</h3>
+            <p data-i18n="workflow.step2Body">El modelo identifica regiones incoloras y zonas teñidas en magenta por fenolftaleína, evaluando cada fotografía o fotograma de video de forma asíncrona.</p>
+            <div class="spec-chip-row">
+                <span class="spec-chip" data-i18n="workflow.step2Chip1">Umbral conf. 0.25</span>
+                <span class="spec-chip" data-i18n="workflow.step2Chip2">Cuadro por cuadro</span>
+            </div>
+        </article>
+
+        <article class="workflow-step motion-card reveal-card" style="--stagger: 2;">
+            <div class="step-header">
+                <span class="step-index">03</span>
+                <i class="fa-solid fa-table-list step-icon" aria-hidden="true"></i>
+            </div>
+            <h3 data-i18n="workflow.step3Title">Comparación y métricas</h3>
+            <p data-i18n="workflow.step3Body">Visualiza la muestra original junto con la salida anotada y consulta la tabla de clases detectadas con el porcentaje de confianza obtenido.</p>
+            <div class="spec-chip-row">
+                <span class="spec-chip" data-i18n="workflow.step3Chip1">Vista comparativa</span>
+                <span class="spec-chip" data-i18n="workflow.step3Chip2">Resumen cuantitativo</span>
+            </div>
+        </article>
+    </div>
+</section>
+
+<!-- Panel de procesamiento interactivo -->
+<section id="upload-section" class="section-block" aria-labelledby="workspace-title">
+    <div class="workspace-panel reveal-card" style="--stagger: 0;">
+        <div class="workspace-header">
+            <h2 id="workspace-title" data-i18n="upload.heading">Panel de procesamiento de muestras</h2>
+            <p data-i18n="upload.subcopy">Selecciona o arrastra una fotografía o un video de tu espécimen para ejecutar la detección de carbonatación.</p>
+        </div>
+
+        <!-- Alertas en línea -->
+        <div id="error-alert"
+             class="alert alert-error {% if not error %}is-hidden{% endif %}"
+             role="alert"
+             aria-live="assertive">
+            <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            <span id="error-msg">{{ error or '' }}</span>
+        </div>
+
+        <div id="info-alert"
+             class="alert alert-info is-hidden"
+             role="status"
+             aria-live="polite">
+            <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            <span id="info-msg"></span>
+        </div>
+
+        <form id="upload-form" novalidate>
+            <div class="upload-area" id="drop-zone">
+                <label for="file-input" class="sr-only" data-i18n="upload.dropTitle">Selecciona un archivo o arrástralo aquí</label>
+                <input type="file"
+                       id="file-input"
+                       name="imagen"
+                       class="file-input"
+                       accept="image/png,image/jpeg,image/webp,video/mp4,video/avi,video/quicktime"
+                       aria-describedby="file-name-display">
+                <i class="fa-solid fa-cloud-arrow-up upload-icon" aria-hidden="true"></i>
+                <h3 data-i18n="upload.dropTitle">Selecciona un archivo o arrástralo aquí</h3>
+                <p id="file-name-display" class="upload-hint" data-i18n="upload.hint" data-i18n-max="{{ max_size | default(100) }}">
+                    Formatos permitidos: JPG, PNG, WEBP, MP4, AVI, MOV (límite {{ max_size | default(100) }}&nbsp;MB).
+                </p>
+            </div>
+
+            <div id="selected-file-bar" class="selected-file-bar is-hidden">
+                <div class="selected-file-meta">
+                    <i class="fa-regular fa-file-image" aria-hidden="true"></i>
+                    <span id="selected-file-name" class="selected-file-name"></span>
+                    <span id="selected-file-size" class="selected-file-size"></span>
+                </div>
+                <button type="button" id="clear-file-btn" class="btn btn-ghost">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span data-i18n="upload.clear">Quitar archivo</span>
+                </button>
+            </div>
+
+            <div class="progress-container is-hidden" id="progress-container" aria-live="polite">
+                <div class="progress-header">
+                    <span id="progress-status">Preparando análisis&hellip;</span>
+                    <span id="progress-text" class="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-bg"
+                     role="progressbar"
+                     aria-label="Progreso del análisis"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-valuenow="0"
+                     id="progress-track">
+                    <div id="progress-bar" class="progress-bar-fill"></div>
+                </div>
+                <p class="progress-note" data-i18n="upload.progressNote">Los videos de mayor duración pueden requerir varios minutos de procesamiento.</p>
+            </div>
+
+            <div class="upload-actions">
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+                    <i class="fa-solid fa-microchip" aria-hidden="true"></i>
+                    <span id="submit-btn-label" data-i18n="upload.submit">Analizar muestra</span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sección de Resultados -->
+    <section id="results-container" class="results-container is-hidden" aria-labelledby="results-title">
+        <div class="results-summary-bar">
+            <div>
+                <h2 id="results-title" class="section-heading" data-i18n="upload.resultsHeading">Resultados del análisis</h2>
+                <p class="section-subcopy" data-i18n="upload.resultsSubcopy">Comparación entre el archivo original y las detecciones generadas por el modelo YOLOv8.</p>
+            </div>
+        </div>
+
+        <div class="results-grid">
+            <article class="media-card motion-card">
+                <div class="media-card-header">
+                    <h3><i class="fa-regular fa-image" aria-hidden="true"></i> <span data-i18n="upload.origCard">Archivo original</span></h3>
+                </div>
+                <div id="media-original" class="media-stage"></div>
+            </article>
+
+            <article class="media-card motion-card">
+                <div class="media-card-header">
+                    <h3><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span data-i18n="upload.modelCard">Salida del modelo</span></h3>
+                </div>
+                <div id="media-result" class="media-stage"></div>
+            </article>
+        </div>
+
+        <article class="media-card results-table-card">
+            <div class="media-card-header">
+                <h3><i class="fa-solid fa-table-list" aria-hidden="true"></i> <span data-i18n="upload.tableCard">Resumen cuantitativo</span></h3>
+            </div>
+            <div id="table-container" class="table-container"></div>
+        </article>
+    </section>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+
+    function tr(key, vars) {
+        return window.CarboI18n ? window.CarboI18n.t(key, vars) : key;
+    }
+
+    /* =====================================================================
+       1. Simulador Interactivo de Carbonatación en el Concreto
+       ===================================================================== */
+    const topicTabs = Array.from(document.querySelectorAll('.topic-tab'));
+    const topicTitle = document.getElementById('topic-title');
+    const topicBody = document.getElementById('topic-body');
+    const topicFact = document.getElementById('topic-fact');
+    const topicPanel = document.getElementById('carb-topic-panel');
+    let activeTopic = 'what';
+
+    const TOPIC_KEYS = {
+        what: { title: 'carb.whatTitle', body: 'carb.whatBody', fact: 'carb.whatFact' },
+        how: { title: 'carb.howTitle', body: 'carb.howBody', fact: 'carb.howFact' },
+        why: { title: 'carb.whyTitle', body: 'carb.whyBody', fact: 'carb.whyFact' }
+    };
+
+    function renderTopic(topicKey) {
+        activeTopic = TOPIC_KEYS[topicKey] ? topicKey : 'what';
+        const map = TOPIC_KEYS[activeTopic];
+        topicTabs.forEach((tab) => {
+            const selected = tab.dataset.topic === activeTopic;
+            tab.setAttribute('aria-selected', selected ? 'true' : 'false');
+            if (selected && topicPanel) {
+                topicPanel.setAttribute('aria-labelledby', tab.id);
+            }
+        });
+        if (topicTitle) topicTitle.textContent = tr(map.title);
+        if (topicBody) topicBody.textContent = tr(map.body);
+        if (topicFact) topicFact.textContent = tr(map.fact);
+    }
+
+    topicTabs.forEach((tab) => {
+        tab.addEventListener('click', () => renderTopic(tab.dataset.topic));
+    });
+
+    const yearsSlider = document.getElementById('carb-years-slider');
+    const stageButtons = Array.from(document.querySelectorAll('.stage-btn'));
+    const simYearLabel = document.getElementById('sim-year-label');
+    const simFormulaReadout = document.getElementById('sim-formula-readout');
+    const simDepthVal = document.getElementById('sim-depth-val');
+    const simPhVal = document.getElementById('sim-ph-val');
+    const simStatusVal = document.getElementById('sim-status-val');
+    const svgCarbRect = document.getElementById('svg-carb-rect');
+    const svgFrontLine = document.getElementById('svg-front-line');
+    const svgSurfaceText = document.getElementById('svg-surface-text');
+    const svgCarbLabel = document.getElementById('svg-carb-label');
+    const svgAlkLabel = document.getElementById('svg-alk-label');
+    const rebarRings = [
+        document.getElementById('rebar-ring-1'),
+        document.getElementById('rebar-ring-2'),
+        document.getElementById('rebar-ring-3')
+    ].filter(Boolean);
+
+    const COVER_MM = 25;
+    const K_COEFF = 4.2; // mm / sqrt(año) en exposición urbana moderada
+
+    function updateSimulator(yearsRaw) {
+        if (!yearsSlider) return;
+        const years = Math.max(0, Math.min(50, parseInt(yearsRaw, 10) || 0));
+        yearsSlider.value = String(years);
+
+        const depthMm = Number((K_COEFF * Math.sqrt(years)).toFixed(1));
+        const maxVisualMm = 36;
+        const ratio = Math.min(1, depthMm / maxVisualMm);
+        const concreteHeight = 136;
+        const carbHeight = Math.round(ratio * concreteHeight);
+        const frontY = 38 + carbHeight;
+
+        if (svgCarbRect) svgCarbRect.setAttribute('height', String(Math.max(0, carbHeight)));
+        if (svgFrontLine) {
+            svgFrontLine.setAttribute('y1', String(frontY));
+            svgFrontLine.setAttribute('y2', String(frontY));
+            svgFrontLine.setAttribute('opacity', years === 0 ? '0' : '1');
+        }
+
+        if (svgCarbLabel) {
+            svgCarbLabel.textContent = tr('carb.svgCarbonated');
+            svgCarbLabel.setAttribute('opacity', carbHeight >= 26 ? '1' : '0');
+        }
+        if (svgAlkLabel) {
+            svgAlkLabel.textContent = tr('carb.svgAlkaline');
+            svgAlkLabel.setAttribute('opacity', carbHeight <= 108 ? '1' : '0');
+        }
+        if (svgSurfaceText) {
+            svgSurfaceText.textContent = tr('carb.svgSurface');
+        }
+
+        // Calcular pH y estado del acero en c = 25 mm
+        let phAtRebar;
+        let statusKey;
+        let statusClass;
+        let ringColor;
+
+        if (depthMm < 18) {
+            phAtRebar = (13.0 - (depthMm / 18) * 0.5).toFixed(1);
+            statusKey = 'carb.statusSafe';
+            statusClass = 'sim-metric-val sim-metric-val--safe';
+            ringColor = '#6ee7b7';
+        } else if (depthMm < COVER_MM) {
+            phAtRebar = (12.5 - ((depthMm - 18) / (COVER_MM - 18)) * 2.7).toFixed(1);
+            statusKey = 'carb.statusWatch';
+            statusClass = 'sim-metric-val sim-metric-val--watch';
+            ringColor = '#f59e0b';
+        } else {
+            phAtRebar = Math.max(8.3, 9.2 - (depthMm - COVER_MM) * 0.12).toFixed(1);
+            statusKey = 'carb.statusRisk';
+            statusClass = 'sim-metric-val sim-metric-val--risk';
+            ringColor = '#f87171';
+        }
+
+        rebarRings.forEach((ring) => ring.setAttribute('stroke', ringColor));
+
+        if (simYearLabel) simYearLabel.textContent = `${years} ${tr('carb.simYearsUnit')}`;
+        if (simFormulaReadout) simFormulaReadout.textContent = `d_c = ${depthMm.toFixed(1)} mm`;
+        if (simDepthVal) simDepthVal.textContent = `${depthMm.toFixed(1)} mm`;
+        if (simPhVal) simPhVal.textContent = phAtRebar;
+        if (simStatusVal) {
+            simStatusVal.textContent = tr(statusKey);
+            simStatusVal.className = statusClass;
+        }
+
+        stageButtons.forEach((btn) => {
+            btn.setAttribute('aria-pressed', Number(btn.dataset.years) === years ? 'true' : 'false');
+        });
+    }
+
+    if (yearsSlider) {
+        yearsSlider.addEventListener('input', (e) => updateSimulator(e.target.value));
+        stageButtons.forEach((btn) => {
+            btn.addEventListener('click', () => updateSimulator(btn.dataset.years));
+        });
+    }
+
+    /* =====================================================================
+       2. Flujo de Carga y Análisis YOLOv8
+       ===================================================================== */
+    const MAX_SIZE_MB = parseInt("{{ max_size | default(100) }}", 10);
+    const ALLOWED_EXTS = new Set(['png', 'jpg', 'jpeg', 'webp', 'mp4', 'avi', 'mov']);
+
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileNameDisplay = document.getElementById('file-name-display');
+    const selectedFileBar = document.getElementById('selected-file-bar');
+    const selectedFileName = document.getElementById('selected-file-name');
+    const selectedFileSize = document.getElementById('selected-file-size');
+    const clearFileBtn = document.getElementById('clear-file-btn');
+    const submitBtn = document.getElementById('submit-btn');
+    const submitBtnLabel = document.getElementById('submit-btn-label');
+    const uploadForm = document.getElementById('upload-form');
+
+    const errorAlert = document.getElementById('error-alert');
+    const errorMsg = document.getElementById('error-msg');
+    const infoAlert = document.getElementById('info-alert');
+    const infoMsg = document.getElementById('info-msg');
+    const progressContainer = document.getElementById('progress-container');
+    const progressTrack = document.getElementById('progress-track');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const progressStatus = document.getElementById('progress-status');
+    const resultsContainer = document.getElementById('results-container');
+
+    let pollTimer = null;
+    let isAnalyzing = false;
+    let lastResultData = null;
+
+    function clearPolling() {
+        if (pollTimer !== null) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    function hideAlerts() {
+        errorAlert.classList.add('is-hidden');
+        infoAlert.classList.add('is-hidden');
+    }
+
+    function showError(msg) {
+        infoAlert.classList.add('is-hidden');
+        errorMsg.textContent = msg;
+        errorAlert.classList.remove('is-hidden');
+    }
+
+    function showInfo(msg) {
+        errorAlert.classList.add('is-hidden');
+        infoMsg.textContent = msg;
+        infoAlert.classList.remove('is-hidden');
+    }
+
+    function setProgress(percent, statusText) {
+        const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+        progressBar.style.transform = `scaleX(${clamped / 100})`;
+        progressText.textContent = `${clamped}%`;
+        progressTrack.setAttribute('aria-valuenow', String(clamped));
+        if (statusText) {
+            progressStatus.textContent = statusText;
+        }
+    }
+
+    function setBusy(busy) {
+        isAnalyzing = busy;
+        submitBtn.disabled = busy;
+        clearFileBtn.disabled = busy;
+        submitBtnLabel.textContent = busy ? tr('upload.submitting') : tr('upload.submit');
+    }
+
+    function resetFileSelection() {
+        if (isAnalyzing) return;
+        fileInput.value = '';
+        dropZone.classList.remove('has-file');
+        selectedFileBar.classList.add('is-hidden');
+        fileNameDisplay.textContent = tr('upload.hint', { max: MAX_SIZE_MB });
+        hideAlerts();
+    }
+
+    function validateFile(file) {
+        const parts = file.name.split('.');
+        const ext = parts.length > 1 ? parts.pop().toLowerCase() : '';
+        if (!ALLOWED_EXTS.has(ext)) {
+            return tr('upload.errFormat');
+        }
+        if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+            return tr('upload.errSize', { max: MAX_SIZE_MB });
+        }
+        return null;
+    }
+
+    function handleFiles(files) {
+        if (isAnalyzing || !files || files.length === 0) return;
+        const file = files[0];
+        const validationError = validateFile(file);
+
+        if (validationError) {
+            resetFileSelection();
+            showError(validationError);
+            return;
+        }
+
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        selectedFileName.textContent = file.name;
+        selectedFileSize.textContent = `${sizeMb} MB`;
+        fileNameDisplay.textContent = tr('upload.ready', { size: sizeMb });
+        dropZone.classList.add('has-file');
+        selectedFileBar.classList.remove('is-hidden');
+        hideAlerts();
+        resultsContainer.classList.add('is-hidden');
+    }
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+    });
+
+    ['dragenter', 'dragover'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, () => {
+            if (!isAnalyzing) dropZone.classList.add('dragover');
+        });
+    });
+
+    ['dragleave', 'drop'].forEach((eventName) => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('dragover');
+        });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        if (isAnalyzing) return;
+        const files = e.dataTransfer ? e.dataTransfer.files : null;
+        if (files && files.length > 0) {
+            fileInput.files = files;
+            handleFiles(files);
+        }
+    });
+
+    fileInput.addEventListener('change', function () {
+        handleFiles(this.files);
+    });
+
+    clearFileBtn.addEventListener('click', resetFileSelection);
+
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isAnalyzing) return;
+
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+            showError(tr('upload.errNoFile'));
+            fileInput.focus();
+            return;
+        }
+
+        const validationError = validateFile(file);
+        if (validationError) {
+            showError(validationError);
+            return;
+        }
+
+        clearPolling();
+        hideAlerts();
+        resultsContainer.classList.add('is-hidden');
+        progressContainer.classList.remove('is-hidden');
+        setProgress(5, tr('upload.statusUploading'));
+        setBusy(true);
+
+        const formData = new FormData();
+        formData.append('imagen', file);
+
+        try {
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData,
+                headers: { Accept: 'application/json' }
+            });
+
+            let data = null;
+            try {
+                data = await response.json();
+            } catch (_) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            if (!response.ok) {
+                throw new Error(data.error || `HTTP ${response.status}`);
+            }
+
+            setProgress(15, data.es_video ? tr('upload.statusVideo') : tr('upload.statusImage'));
+            startPolling(data.task_id);
+        } catch (error) {
+            progressContainer.classList.add('is-hidden');
+            setBusy(false);
+            showError(error.message || 'Error');
+        }
+    });
+
+    function startPolling(taskId) {
+        clearPolling();
+        pollTimer = setInterval(async () => {
+            try {
+                const response = await fetch(`/status/${encodeURIComponent(taskId)}`, {
+                    headers: { Accept: 'application/json' }
+                });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.status === 'processing') {
+                    setProgress(data.progress || 20);
+                } else if (data.status === 'completed') {
+                    clearPolling();
+                    setProgress(100, tr('upload.statusDone'));
+                    progressContainer.classList.add('is-hidden');
+                    setBusy(false);
+                    renderResults(data);
+                } else if (data.status === 'error') {
+                    clearPolling();
+                    progressContainer.classList.add('is-hidden');
+                    setBusy(false);
+                    showError(data.error || 'Error');
+                }
+            } catch (error) {
+                clearPolling();
+                progressContainer.classList.add('is-hidden');
+                setBusy(false);
+                showError(error.message || 'Error');
+            }
+        }, 1000);
+    }
+
+    function createMediaNode(src, altText, isVideo) {
+        if (isVideo) {
+            const video = document.createElement('video');
+            video.className = 'media-preview';
+            video.src = src;
+            video.controls = true;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            return video;
+        }
+        const img = document.createElement('img');
+        img.className = 'media-preview';
+        img.src = src;
+        img.alt = altText;
+        img.decoding = 'async';
+        return img;
+    }
+
+    function createClassBadge(className) {
+        const badge = document.createElement('span');
+        const dot = document.createElement('span');
+        dot.className = 'swatch-dot';
+        dot.setAttribute('aria-hidden', 'true');
+
+        const lower = String(className || '').toLowerCase();
+        if (lower.includes('no_carbonat') || lower.includes('non_carbonat')) {
+            badge.className = 'class-badge class-badge--alkaline';
+            dot.classList.add('swatch-dot--alkaline');
+            badge.appendChild(dot);
+            badge.appendChild(document.createTextNode(tr('upload.badgeHealthy')));
+        } else if (lower.includes('carbonat')) {
+            badge.className = 'class-badge class-badge--carbonated';
+            dot.classList.add('swatch-dot--carbonated');
+            badge.appendChild(dot);
+            badge.appendChild(document.createTextNode(tr('upload.badgeCarbonated')));
+        } else {
+            badge.className = 'class-badge class-badge--neutral';
+            badge.textContent = String(className || '');
+        }
+        return badge;
+    }
+
+    function renderResults(data, skipScroll) {
+        lastResultData = data;
+        const mediaOriginal = document.getElementById('media-original');
+        const mediaResult = document.getElementById('media-result');
+        const tableContainer = document.getElementById('table-container');
+
+        mediaOriginal.replaceChildren(
+            createMediaNode(`/static/uploads/${encodeURIComponent(data.nombre_archivo)}`, tr('upload.origCard'), data.es_video)
+        );
+        mediaResult.replaceChildren(
+            createMediaNode(`/static/results/${encodeURIComponent(data.nombre_resultado)}`, tr('upload.modelCard'), data.es_video)
+        );
+
+        const detections = Array.isArray(data.detecciones) ? data.detecciones : [];
+        const totalCount = Number(data.num_detecciones) || 0;
+
+        if (totalCount > 0 && detections.length > 0) {
+            showInfo(tr('upload.foundInfo', { count: totalCount }));
+
+            const kpiRow = document.createElement('div');
+            kpiRow.className = 'detection-kpi-row';
+            const kpiLabel = document.createElement('span');
+            kpiLabel.textContent = data.es_video ? tr('upload.kpiVideo') : tr('upload.kpiImage');
+            const kpiVal = document.createElement('span');
+            kpiVal.className = 'detection-kpi-value';
+            kpiVal.textContent = String(totalCount);
+            kpiRow.appendChild(kpiLabel);
+            kpiRow.appendChild(kpiVal);
+
+            const table = document.createElement('table');
+            table.className = 'data-table';
+
+            const thead = document.createElement('thead');
+            const headRow = document.createElement('tr');
+            [tr('upload.colIndex'), tr('upload.colClass'), tr('upload.colRaw'), tr('upload.colConf')].forEach((heading) => {
+                const th = document.createElement('th');
+                th.scope = 'col';
+                th.textContent = heading;
+                headRow.appendChild(th);
+            });
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+
+            const tbody = document.createElement('tbody');
+            detections.forEach((det, idx) => {
+                const trRow = document.createElement('tr');
+
+                const tdIndex = document.createElement('td');
+                tdIndex.className = 'num-col';
+                tdIndex.textContent = String(idx + 1);
+
+                const tdBadge = document.createElement('td');
+                tdBadge.appendChild(createClassBadge(det.clase));
+
+                const tdRaw = document.createElement('td');
+                const code = document.createElement('code');
+                code.setAttribute('translate', 'no');
+                code.textContent = String(det.clase);
+                tdRaw.appendChild(code);
+
+                const tdConf = document.createElement('td');
+                tdConf.className = 'num-col';
+                tdConf.textContent = `${Number(det.confianza).toFixed(2)} %`;
+
+                trRow.append(tdIndex, tdBadge, tdRaw, tdConf);
+                tbody.appendChild(trRow);
+            });
+            table.appendChild(tbody);
+
+            tableContainer.replaceChildren(kpiRow, table);
+        } else {
+            showInfo(tr('upload.noneInfo'));
+            const emptyMsg = document.createElement('p');
+            emptyMsg.className = 'upload-hint';
+            emptyMsg.textContent = tr('upload.noneBody');
+            tableContainer.replaceChildren(emptyMsg);
+        }
+
+        resultsContainer.classList.remove('is-hidden');
+        if (!skipScroll) {
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            resultsContainer.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+        }
+    }
+
+    function syncDynamicLanguage() {
+        renderTopic(activeTopic);
+        if (yearsSlider) updateSimulator(yearsSlider.value);
+        if (lastResultData && !resultsContainer.classList.contains('is-hidden')) {
+            renderResults(lastResultData, true);
+        }
+    }
+
+    window.addEventListener('carboscan:langchange', syncDynamicLanguage);
+    document.addEventListener('DOMContentLoaded', () => {
+        renderTopic('what');
+        updateSimulator(10);
+    });
+})();
+</script>
+{% endblock %}

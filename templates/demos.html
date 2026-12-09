@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Galería de ejemplos | CarboScan AI{% endblock %}
+{% block page_title_key %}title.demos{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 data-i18n="demos.title">Galería de muestras validadas</h1>
+    <p data-i18n="demos.lead">Explora fotografías y videos reales de núcleos de concreto tratados con fenolftaleína. Compara el archivo original frente a la salida procesada por el modelo YOLOv8.</p>
+</header>
+
+{% if archivos %}
+<div class="demos-layout">
+    <!-- Selector de miniaturas accesible -->
+    <aside class="gallery-sidebar reveal-card" style="--stagger: 0;" aria-labelledby="sidebar-samples-title">
+        <div class="sidebar-heading">
+            <h2 id="sidebar-samples-title">
+                <i class="fa-regular fa-images" aria-hidden="true"></i>
+                <span data-i18n="demos.sidebarTitle">Muestras disponibles</span>
+            </h2>
+            <span class="sidebar-count">{{ archivos | length }} <span data-i18n="demos.filesSuffix">archivos</span></span>
+        </div>
+
+        <div class="thumbnail-list" role="group" aria-label="Lista de muestras de laboratorio">
+            {% for archivo in archivos %}
+            <button type="button"
+                    class="thumbnail-item"
+                    aria-pressed="false"
+                    aria-label="Seleccionar {{ 'video' if archivo.es_video else 'imagen' }} {{ archivo.nombre }}"
+                    data-url-orig="{{ url_for('static', filename=archivo.ruta_orig) }}"
+                    data-url-proc="{{ url_for('static', filename=archivo.ruta_proc) if archivo.ruta_proc else '' }}"
+                    data-filename="{{ archivo.nombre }}"
+                    data-isvideo="{{ 'true' if archivo.es_video else 'false' }}">
+                {% if archivo.es_video %}
+                <video src="{{ url_for('static', filename=archivo.ruta_orig) }}" muted preload="metadata" playsinline></video>
+                <span class="video-icon-badge" aria-hidden="true">
+                    <i class="fa-solid fa-play"></i> Video
+                </span>
+                {% else %}
+                <img src="{{ url_for('static', filename=archivo.ruta_orig) }}"
+                     alt=""
+                     width="160"
+                     height="160"
+                     loading="lazy"
+                     decoding="async">
+                {% endif %}
+            </button>
+            {% endfor %}
+        </div>
+    </aside>
+
+    <!-- Visor comparativo (una sola capa de contención) -->
+    <section class="preview-workspace reveal-card" style="--stagger: 1;" aria-labelledby="preview-filename">
+        <div class="preview-toolbar" id="info-container">
+            <div class="preview-meta">
+                <h2 id="preview-filename" translate="no">Selecciona una muestra</h2>
+                <p id="preview-type" class="preview-type-label"></p>
+            </div>
+
+            <div class="view-tabs" role="group" aria-label="Modo de visualización">
+                <button type="button" class="view-tab" data-view="split" aria-pressed="true" data-i18n="demos.tabSplit">Lado a lado</button>
+                <button type="button" class="view-tab" data-view="orig" aria-pressed="false" data-i18n="demos.tabOrig">Original</button>
+                <button type="button" class="view-tab" data-view="proc" aria-pressed="false" data-i18n="demos.tabProc">Modelo YOLOv8</button>
+            </div>
+        </div>
+
+        <div id="media-container">
+            <div class="preview-empty">
+                <p>Selecciona una miniatura del panel lateral para comparar la muestra original y la detección.</p>
+            </div>
+        </div>
+
+        <div class="preview-footer-actions">
+            <div class="spec-chip-row">
+                <span class="class-badge class-badge--carbonated">
+                    <span class="swatch-dot swatch-dot--carbonated" aria-hidden="true"></span>
+                    <span data-i18n="demos.legendCarb">Concreto carbonatado (pH &lt; 9.5)</span>
+                </span>
+                <span class="class-badge class-badge--alkaline">
+                    <span class="swatch-dot swatch-dot--alkaline" aria-hidden="true"></span>
+                    <span data-i18n="demos.legendHealthy">Concreto sano (pH &ge; 9.5)</span>
+                </span>
+            </div>
+
+            <a href="{{ url_for('home') }}#upload-section" class="btn btn-primary">
+                <i class="fa-solid fa-microscope" aria-hidden="true"></i>
+                <span data-i18n="demos.ctaAnalyze">Analizar tu propia muestra</span>
+            </a>
+        </div>
+    </section>
+</div>
+{% else %}
+<section class="preview-workspace">
+    <div class="preview-empty">
+        <h2 data-i18n="demos.emptyTitle">No hay muestras disponibles</h2>
+        <p><span data-i18n="demos.emptyBody">No se encontraron archivos de demostración en</span> <code translate="no">static/Images/Sample/</code>.</p>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+
+    function tr(key) {
+        return window.CarboI18n ? window.CarboI18n.t(key) : key;
+    }
+
+    const thumbnails = Array.from(document.querySelectorAll('.thumbnail-item'));
+    const viewTabs = Array.from(document.querySelectorAll('.view-tab'));
+    const mediaContainer = document.getElementById('media-container');
+    const previewFilename = document.getElementById('preview-filename');
+    const previewType = document.getElementById('preview-type');
+
+    if (!mediaContainer || thumbnails.length === 0) return;
+
+    let currentSample = null;
+    let currentView = 'split';
+
+    function disposeExistingVideos() {
+        mediaContainer.querySelectorAll('video').forEach((video) => {
+            video.pause();
+            video.removeAttribute('src');
+            video.querySelectorAll('source').forEach((source) => source.remove());
+            video.load();
+        });
+    }
+
+    function createMediaElement(url, altText, isVideo) {
+        if (isVideo) {
+            const video = document.createElement('video');
+            video.controls = true;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.preload = 'metadata';
+            const source = document.createElement('source');
+            source.src = url;
+            source.type = 'video/mp4';
+            video.appendChild(source);
+            return video;
+        }
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = altText;
+        img.decoding = 'async';
+        return img;
+    }
+
+    function createPane(title, iconClass, contentNode) {
+        const pane = document.createElement('div');
+        pane.className = 'comparison-pane';
+
+        const heading = document.createElement('div');
+        heading.className = 'comparison-pane-label';
+        const icon = document.createElement('i');
+        icon.className = iconClass;
+        icon.setAttribute('aria-hidden', 'true');
+        heading.appendChild(icon);
+        heading.appendChild(document.createTextNode(title));
+
+        pane.appendChild(heading);
+        pane.appendChild(contentNode);
+        return pane;
+    }
+
+    function renderView() {
+        if (!currentSample) return;
+
+        disposeExistingVideos();
+        previewType.textContent = currentSample.isVideo ? tr('demos.typeVideo') : tr('demos.typeImage');
+
+        const grid = document.createElement('div');
+        grid.className = currentView === 'split' ? 'comparison-grid' : 'comparison-grid is-single';
+
+        if (currentView === 'split' || currentView === 'orig') {
+            grid.appendChild(
+                createPane(
+                    tr('demos.paneOrig'),
+                    'fa-regular fa-image',
+                    createMediaElement(
+                        currentSample.urlOrig,
+                        `${tr('demos.paneOrig')} ${currentSample.filename}`,
+                        currentSample.isVideo
+                    )
+                )
+            );
+        }
+
+        if (currentView === 'split' || currentView === 'proc') {
+            const hasProcessed =
+                currentSample.urlProc &&
+                currentSample.urlProc !== 'None' &&
+                currentSample.urlProc.trim() !== '';
+
+            if (hasProcessed) {
+                grid.appendChild(
+                    createPane(
+                        tr('demos.paneProc'),
+                        'fa-solid fa-layer-group',
+                        createMediaElement(
+                            currentSample.urlProc,
+                            `${tr('demos.paneProc')} ${currentSample.filename}`,
+                            currentSample.isVideo
+                        )
+                    )
+                );
+            } else {
+                const pending = document.createElement('div');
+                pending.className = 'preview-empty';
+                pending.textContent = tr('demos.pending');
+                grid.appendChild(createPane(tr('demos.paneProc'), 'fa-solid fa-layer-group', pending));
+            }
+        }
+
+        mediaContainer.replaceChildren(grid);
+    }
+
+    function selectSample(button) {
+        thumbnails.forEach((btn) => {
+            const isSelected = btn === button;
+            btn.classList.toggle('active', isSelected);
+            btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
+        currentSample = {
+            urlOrig: button.dataset.urlOrig || '',
+            urlProc: button.dataset.urlProc || '',
+            filename: button.dataset.filename || '',
+            isVideo: button.dataset.isvideo === 'true'
+        };
+
+        previewFilename.textContent = currentSample.filename;
+        renderView();
+    }
+
+    thumbnails.forEach((btn) => {
+        btn.addEventListener('click', () => selectSample(btn));
+    });
+
+    viewTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+            if (!currentSample) return;
+            const nextView = tab.dataset.view || 'split';
+            if (nextView === currentView) return;
+            currentView = nextView;
+            viewTabs.forEach((t) => {
+                t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
+            });
+            renderView();
+        });
+    });
+
+    window.addEventListener('carboscan:langchange', () => {
+        if (currentSample) renderView();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        selectSample(thumbnails[0]);
+    });
+})();
+</script>
+{% endblock %}

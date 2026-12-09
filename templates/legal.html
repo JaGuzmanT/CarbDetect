@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Aviso legal y privacidad | CarboScan AI{% endblock %}
+{% block page_title_key %}title.legal{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1 data-i18n="legal.title">Privacidad, cookies y términos de uso</h1>
+    <p data-i18n="legal.lead">Información transparente sobre el tratamiento de archivos subidos, almacenamiento local en tu navegador y condiciones de uso de CarboScan AI v{{ app_version }}.</p>
+    <nav class="legal-jump-nav" aria-label="Secciones legales">
+        <a href="#privacidad" class="btn btn-secondary" data-i18n="legal.navPrivacy">Aviso de privacidad</a>
+        <a href="#cookies" class="btn btn-secondary" data-i18n="legal.navCookies">Política de cookies</a>
+        <a href="#terminos" class="btn btn-secondary" data-i18n="legal.navTerms">Términos y condiciones</a>
+    </nav>
+</header>
+
+<!-- 1. Aviso de Privacidad -->
+<section id="privacidad" class="section-block" aria-labelledby="privacy-heading">
+    <article class="legal-card reveal-card" style="--stagger: 0;">
+        <div class="legal-card-header">
+            <span class="legal-index">01</span>
+            <h2 id="privacy-heading" data-i18n="legal.privacyTitle">Aviso de privacidad</h2>
+        </div>
+
+        <div class="legal-prose">
+            <p data-i18n="legal.privacyP1">
+                CarboScan AI es una plataforma académica y de investigación desarrollada en la Facultad de Ingeniería Civil de la Universidad Michoacana de San Nicolás de Hidalgo (UMSNH). No solicitamos registro de cuentas, contraseñas ni datos personales sensibles para utilizar el analizador.
+            </p>
+            <p data-i18n="legal.privacyP2">
+                Las fotografías y videos de especímenes de concreto cargados por el usuario se procesan temporalmente en el servidor exclusivamente para ejecutar la inferencia del modelo de detección de carbonatación y mostrar los resultados comparativos en pantalla.
+            </p>
+            <ul class="legal-list">
+                <li data-i18n="legal.privacyLi1">Retención automática limitada: las imágenes cargadas y procesadas se eliminan automáticamente después de 48 horas; los archivos de video se eliminan después de 24 horas mediante el servicio programado de limpieza.</li>
+                <li data-i18n="legal.privacyLi2">Identificadores aleatorios: cada archivo cargado recibe un nombre aleatorio (UUID) y no se vincula a perfiles personales.</li>
+                <li data-i18n="legal.privacyLi3">Métricas agregadas: la plataforma registra únicamente un contador agregado de visitas y la fecha del último acceso, sin almacenar direcciones IP ni huellas de seguimiento individual.</li>
+                <li data-i18n="legal.privacyLi4">Contacto para privacidad y retiro inmediato de muestras: jose.alberto.guzman@umich.mx.</li>
+            </ul>
+        </div>
+    </article>
+</section>
+
+<!-- 2. Política de Cookies y Almacenamiento Local -->
+<section id="cookies" class="section-block" aria-labelledby="cookies-heading">
+    <article class="legal-card reveal-card" style="--stagger: 1;">
+        <div class="legal-card-header">
+            <span class="legal-index">02</span>
+            <h2 id="cookies-heading" data-i18n="legal.cookiesTitle">Política de cookies y almacenamiento local</h2>
+        </div>
+
+        <div class="legal-prose">
+            <p data-i18n="legal.cookiesP1">
+                CarboScan AI no utiliza cookies publicitarias, píxeles de rastreo ni herramientas de analítica de terceros. Únicamente empleamos almacenamiento local del navegador (localStorage) estrictamente funcional para recordar tus preferencias de interfaz:
+            </p>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" data-i18n="legal.colKey">Clave</th>
+                            <th scope="col" data-i18n="legal.colType">Tipo</th>
+                            <th scope="col" data-i18n="legal.colPurpose">Finalidad</th>
+                            <th scope="col" data-i18n="legal.colDuration">Duración</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code translate="no">theme</code></td>
+                            <td translate="no">localStorage</td>
+                            <td data-i18n="legal.cookieTheme">Recuerda tu preferencia de modo claro u oscuro.</td>
+                            <td data-i18n="legal.cookiePersist">Hasta que limpies datos del navegador</td>
+                        </tr>
+                        <tr>
+                            <td><code translate="no">carboscan_lang</code></td>
+                            <td translate="no">localStorage</td>
+                            <td data-i18n="legal.cookieLang">Conserva el idioma seleccionado (español o inglés).</td>
+                            <td data-i18n="legal.cookiePersist">Hasta que limpies datos del navegador</td>
+                        </tr>
+                        <tr>
+                            <td><code translate="no">carboscan_notice_ack</code></td>
+                            <td translate="no">localStorage</td>
+                            <td data-i18n="legal.cookieNotice">Evita mostrar repetidamente el aviso de almacenamiento funcional una vez aceptado.</td>
+                            <td data-i18n="legal.cookiePersist">Hasta que limpies datos del navegador</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p data-i18n="legal.cookiesP2">
+                Puedes borrar estas claves en cualquier momento desde la configuración de tu navegador sin afectar el funcionamiento del detector.
+            </p>
+        </div>
+    </article>
+</section>
+
+<!-- 3. Términos y Condiciones -->
+<section id="terminos" class="section-block" aria-labelledby="terms-heading">
+    <article class="legal-card reveal-card" style="--stagger: 2;">
+        <div class="legal-card-header">
+            <span class="legal-index">03</span>
+            <h2 id="terms-heading" data-i18n="legal.termsTitle">Términos y condiciones de uso</h2>
+        </div>
+
+        <div class="legal-prose">
+            <p data-i18n="legal.termsP1">
+                Al utilizar CarboScan AI aceptas las siguientes condiciones de uso aplicables a la versión v{{ app_version }} (2027):
+            </p>
+            <ul class="legal-list">
+                <li data-i18n="legal.termsLi1">Alcance técnico: las detecciones generadas por el modelo YOLOv8 constituyen una herramienta de apoyo para inspección preliminar e investigación. No sustituyen ensayos normativos certificados ni el dictamen firmado por un ingeniero estructural o laboratorio acreditado.</li>
+                <li data-i18n="legal.termsLi2">Uso responsable: el usuario se compromete a cargar únicamente imágenes y videos técnicos relacionados con estructuras y ensayos de concreto, respetando el límite de tamaño de 100 MB y evitando contenido ilícito o confidencial de terceros.</li>
+                <li data-i18n="legal.termsLi3">Propiedad intelectual y cita académica: el código fuente de la plataforma se distribuye bajo licencia MIT. Si empleas resultados o referencias del conjunto de datos ConcreteCARB en publicaciones científicas, cita el artículo en ScienceDirect (Data in Brief, 2026, DOI: 10.1016/j.dib.2026.112493).</li>
+                <li data-i18n="legal.termsLi4">Disponibilidad del servicio: la plataforma se ofrece tal cual, con fines académicos y demostrativos, sin garantía de disponibilidad ininterrumpida.</li>
+            </ul>
+        </div>
+    </article>
+</section>
+{% endblock %}

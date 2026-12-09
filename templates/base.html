@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f5f4f0">
+    <title>{% block title %}CarboScan AI{% endblock %}</title>
+
+    <!-- Resolución síncrona de tema, idioma y clase .js antes del primer pintado -->
+    <script>
+        (function () {
+            var root = document.documentElement;
+            root.classList.add('js');
+            var theme = 'light';
+            var lang = 'es';
+            try {
+                var savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    theme = savedTheme;
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    theme = 'dark';
+                }
+                var savedLang = localStorage.getItem('carboscan_lang');
+                if (savedLang === 'en' || savedLang === 'es') {
+                    lang = savedLang;
+                }
+            } catch (_) {}
+            root.setAttribute('data-theme', theme);
+            root.setAttribute('lang', lang);
+            root.style.colorScheme = theme;
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+                meta.setAttribute('content', theme === 'dark' ? '#141312' : '#f5f4f0');
+            }
+        })();
+    </script>
+
+    <!-- Tipografía técnica -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Favicon e iconos -->
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='Images/Logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='Images/Logo.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Hoja de estilos principal -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/carboscan.css') }}?v=202702">
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-page-title-key="{% block page_title_key %}title.home{% endblock %}">
+    <a href="#main-content" class="skip-link" data-i18n="skip.main">Saltar al contenido principal</a>
+
+    <!-- Navegación -->
+    <header class="site-header">
+        <nav class="nav-container" aria-label="Navegación principal">
+            <a href="{{ url_for('home') }}" class="logo-container" aria-label="CarboScan AI, ir al inicio">
+                <span class="logo-plate">
+                    <img src="{{ url_for('static', filename='Images/Logos de CarboScan AI.png') }}"
+                         alt="CarboScan AI"
+                         width="142"
+                         height="36">
+                </span>
+                <span class="version-pill tabular-nums" translate="no">v{{ app_version }}</span>
+            </a>
+
+            <div class="nav-links" id="nav-links">
+                <a href="{{ url_for('home') }}"
+                   class="{% if request.endpoint == 'home' %}active{% endif %}"
+                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}
+                   data-i18n="nav.home">Inicio</a>
+                <a href="{{ url_for('demos') }}"
+                   class="{% if request.endpoint == 'demos' %}active{% endif %}"
+                   {% if request.endpoint == 'demos' %}aria-current="page"{% endif %}
+                   data-i18n="nav.demos">Galería de ejemplos</a>
+                <a href="{{ url_for('about') }}"
+                   class="{% if request.endpoint == 'about' %}active{% endif %}"
+                   {% if request.endpoint == 'about' %}aria-current="page"{% endif %}
+                   data-i18n="nav.about">Acerca del proyecto</a>
+            </div>
+
+            <div class="nav-controls">
+                <button type="button"
+                        id="lang-toggle"
+                        class="lang-btn"
+                        aria-label="Cambiar idioma a inglés"
+                        aria-pressed="false">
+                    <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                    <span class="lang-toggle-code" translate="no">EN</span>
+                </button>
+
+                <button type="button"
+                        id="theme-toggle"
+                        class="icon-btn"
+                        aria-label="Cambiar a tema oscuro"
+                        aria-pressed="false">
+                    <i class="fa-solid fa-moon" aria-hidden="true"></i>
+                </button>
+
+                <button type="button"
+                        id="menu-toggle"
+                        class="icon-btn menu-toggle"
+                        aria-label="Abrir menú de navegación"
+                        aria-controls="nav-links"
+                        aria-expanded="false">
+                    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenido principal -->
+    <main id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Pie de página institucional -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-logos-top" aria-label="Instituciones participantes">
+                <span class="inst-logo-wrap motion-card">
+                    <img src="{{ url_for('static', filename='Images/UMSNH.jpg') }}"
+                         alt="Universidad Michoacana de San Nicolás de Hidalgo"
+                         title="Universidad Michoacana de San Nicolás de Hidalgo"
+                         width="96"
+                         height="48"
+                         loading="lazy"
+                         decoding="async">
+                </span>
+                <span class="inst-logo-wrap motion-card">
+                    <img src="{{ url_for('static', filename='Images/civil.jpg') }}"
+                         alt="Facultad de Ingeniería Civil"
+                         title="Facultad de Ingeniería Civil"
+                         width="96"
+                         height="48"
+                         loading="lazy"
+                         decoding="async">
+                </span>
+                <span class="inst-logo-wrap motion-card">
+                    <img src="{{ url_for('static', filename='Images/logo_siiia_w.png') }}?v=202701"
+                         alt="SIIIA MATH"
+                         title="SIIIA MATH — Soluciones en Ingeniería"
+                         width="120"
+                         height="48"
+                         loading="lazy"
+                         decoding="async">
+                </span>
+                <span class="inst-logo-wrap motion-card">
+                    <img src="{{ url_for('static', filename='Images/secihti.webp') }}"
+                         alt="SECIHTI"
+                         title="SECIHTI"
+                         width="136"
+                         height="48"
+                         loading="lazy"
+                         decoding="async">
+                </span>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="footer-info">
+                    <div class="footer-brand-row">
+                        <span class="logo-plate">
+                            <img src="{{ url_for('static', filename='Images/Logos de CarboScan AI.png') }}"
+                                 alt="CarboScan AI"
+                                 class="footer-brand-logo"
+                                 width="150"
+                                 height="38"
+                                 loading="lazy"
+                                 decoding="async">
+                        </span>
+                        <span class="version-pill tabular-nums" translate="no">v{{ app_version }}</span>
+                    </div>
+                    <p data-i18n="footer.desc">Plataforma de apoyo para la detección no destructiva de carbonatación en concreto mediante visión computacional y modelos de aprendizaje profundo aplicados a la Ingeniería Civil.</p>
+                </div>
+
+                <div class="footer-links">
+                    <h3 data-i18n="footer.navHeading">Navegación</h3>
+                    <ul>
+                        <li><a href="{{ url_for('home') }}" data-i18n="nav.home">Inicio</a></li>
+                        <li><a href="{{ url_for('demos') }}" data-i18n="nav.demos">Galería de ejemplos</a></li>
+                        <li><a href="{{ url_for('about') }}" data-i18n="nav.about">Acerca del proyecto</a></li>
+                        <li><a href="{{ url_for('legal') }}#privacidad" data-i18n="legal.navPrivacy">Aviso de privacidad</a></li>
+                        <li><a href="{{ url_for('legal') }}#cookies" data-i18n="legal.navCookies">Política de cookies</a></li>
+                        <li><a href="{{ url_for('legal') }}#terminos" data-i18n="legal.navTerms">Términos y condiciones</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-contact">
+                    <h3 data-i18n="footer.contactHeading">Contacto</h3>
+                    <p>
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                        <a href="mailto:jose.alberto.guzman@umich.mx">jose.alberto.guzman@umich.mx</a>
+                    </p>
+                    <p>
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                        <a href="https://www.jatechia.com.mx" target="_blank" rel="noopener noreferrer">www.jatechia.com.mx</a>
+                    </p>
+                    <p>
+                        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                        <span data-i18n="footer.location">Edificio A, Ciudad Universitaria, Morelia, Michoacán.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Estadísticas de uso -->
+            <section class="footer-stats-section" id="stats-section" aria-labelledby="stats-heading">
+                <div class="stats-header">
+                    <h3 id="stats-heading">
+                        <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+                        <span data-i18n="footer.statsHeading">Actividad de la plataforma (desde enero de 2026)</span>
+                    </h3>
+                </div>
+                <div class="stats-grid" id="stats-grid" aria-live="polite">
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                    <div class="stat-card" aria-hidden="true"><div class="skeleton-line"></div><div class="skeleton-line skeleton-line--sm"></div></div>
+                </div>
+                <div id="stats-error" class="stats-error is-hidden" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span data-i18n="footer.statsError">No fue posible cargar las métricas en este momento.</span>
+                </div>
+            </section>
+
+            <div class="footer-copyright">
+                <p>
+                    <span data-i18n="footer.copyright">&copy; 2027 CarboScan AI. Todos los derechos reservados.</span>
+                    <span class="copyright-version tabular-nums" translate="no">v{{ app_version }}</span>
+                </p>
+                <p data-i18n="footer.institution">Facultad de Ingeniería Civil, Universidad Michoacana de San Nicolás de Hidalgo.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Aviso discreto de privacidad y almacenamiento funcional -->
+    <aside id="privacy-banner" class="privacy-banner is-hidden" role="region" aria-label="Aviso de privacidad y almacenamiento local">
+        <div class="privacy-banner-inner">
+            <p class="privacy-banner-text">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span data-i18n="banner.text">Usamos almacenamiento local estrictamente funcional (tema e idioma) sin cookies de rastreo. Las muestras cargadas se eliminan automáticamente.</span>
+            </p>
+            <div class="privacy-banner-actions">
+                <a href="{{ url_for('legal') }}#privacidad" class="btn btn-ghost" data-i18n="banner.details">Privacidad y términos</a>
+                <button type="button" id="privacy-banner-accept" class="btn btn-primary btn-compact" data-i18n="banner.accept">Entendido</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="{{ url_for('static', filename='js/i18n.js') }}?v=202702" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=202702" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Entornos virtuales y caché de Python
+CarbDetect/
+venv/
+.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+
+# Datasets y pesos de entrenamiento no usados en producción
+Dataset_CARB_YOLO/
+model/best_l3.pt
+model/*.onnx
+
+# Variables de entorno y secretos
+.env
+.env.*
+*.pem
+*.key
+
+# Archivos temporales en tiempo de ejecución y respaldos
+static/uploads/*
+!static/uploads/.gitkeep
+static/results/*
+!static/results/.gitkeep
+static/backups/
+data/backups/
+data/*.lock
+*.log
+
+# Herramientas de agente / IDE
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
