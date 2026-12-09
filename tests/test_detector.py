@@ -28,6 +28,20 @@ class TestYOLODetectorOpenVINO(unittest.TestCase):
         self.assertFalse(detector.is_loaded())
         self.assertIsNone(detector.backend)
 
+    def test_upload_rejects_fake_image_content(self):
+        import io
+        import app as app_module
+        client = app_module.app.test_client()
+        before = set(os.listdir(app_module.app.config["UPLOAD_FOLDER"])) if os.path.exists(app_module.app.config["UPLOAD_FOLDER"]) else set()
+        resp = client.post(
+            "/upload",
+            data={"imagen": (io.BytesIO(b"not a real jpg payload"), "fake.jpg")},
+            headers={"Accept": "application/json"},
+        )
+        self.assertEqual(resp.status_code, 400)
+        after = set(os.listdir(app_module.app.config["UPLOAD_FOLDER"])) if os.path.exists(app_module.app.config["UPLOAD_FOLDER"]) else set()
+        self.assertEqual(before, after)
+
 
 if __name__ == "__main__":
     unittest.main()

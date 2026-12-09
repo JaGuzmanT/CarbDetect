@@ -6,6 +6,8 @@ import uuid
 import time
 import threading
 from concurrent.futures import ThreadPoolExecutor
+import cv2
+import numpy as np
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -245,9 +247,27 @@ def upload():
     os.makedirs(app.config["RESULT_FOLDER"], exist_ok=True)
 
     ruta_archivo = os.path.join(app.config["UPLOAD_FOLDER"], nombre_seguro)
-    archivo.save(ruta_archivo)
-
     es_video_file = is_video(nombre_seguro)
+
+    # Validación real de contenido antes de aceptar el archivo para inferencia
+    if es_video_file:
+        archivo.save(ruta_archivo)
+        cap_check = cv2.VideoCapture(ruta_archivo)
+        valid_video = cap_check.isOpened() and int(cap_check.get(cv2.CAP_PROP_FRAME_COUNT)) > 0
+        cap_check.release()
+        if not valid_video:
+            if os.path.exists(ruta_archivo):
+                os.remove(ruta_archivo)
+            return jsonify({"error": "El archivo de video está corrupto o no es un formato multimedia válido."}), 400
+    else:
+        raw_bytes = archivo.read()
+        if not raw_bytes:
+            return jsonify({"error": "El archivo enviado está vacío."}), 400
+        decoded = cv2.imdecode(np.frombuffer(raw_bytes, np.uint8), cv2.IMREAD_COLOR)
+        if decoded is None or decoded.size == 0:
+            return jsonify({"error": "El archivo no es una imagen válida o está dañado."}), 400
+        with open(ruta_archivo, "wb") as f_out:
+            f_out.write(raw_bytes)
     
     # Para mejor compatibilidad web en video, forzamos mp4
     if es_video_file:
