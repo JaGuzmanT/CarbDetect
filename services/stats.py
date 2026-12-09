@@ -6,7 +6,8 @@ from filelock import FileLock
 class StatsService:
     """Servicio real para la recolección y entrega de estadísticas con protección ante condiciones de carrera."""
     
-    _STATS_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'stats.json')
+    _DATA_DIR = os.environ.get('DATA_DIR') or os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')
+    _STATS_FILE = os.path.join(_DATA_DIR, 'stats.json')
     _LOCK_FILE = _STATS_FILE + ".lock"
     _cache = None
 

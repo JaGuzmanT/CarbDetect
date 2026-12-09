@@ -9,14 +9,16 @@ from concurrent.futures import ThreadPoolExecutor
 from flask import Flask, render_template, request, jsonify
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from services.detector import YOLODetector
 from services.stats import StatsService
 from services.cleanup import CleanupService
 
-# Creamos una instancia de Flask
+# Creamos una instancia de Flask (compatible con proxy inverso Traefik / Coolify)
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
 # Cargar configuración desde el objeto Config
 app.config.from_object(Config)
@@ -44,6 +46,7 @@ detector = YOLODetector(
     conf_threshold=app.config['CONF_THRESHOLD'],
     iou_threshold=app.config['IOU_THRESHOLD'],
     video_frame_stride=app.config['VIDEO_FRAME_STRIDE'],
+    num_threads=app.config['OPENVINO_THREADS'],
 )
 
 # Funciones auxiliares de validación de archivos

@@ -27,7 +27,9 @@ class Config:
     CONF_THRESHOLD = float(os.environ.get("CONF_THRESHOLD", "0.25"))
     IOU_THRESHOLD = float(os.environ.get("IOU_THRESHOLD", "0.70"))
     MAX_INFERENCE_WORKERS = int(os.environ.get("MAX_INFERENCE_WORKERS", "2"))
+    OPENVINO_THREADS = int(os.environ.get("OPENVINO_THREADS", "2"))
     VIDEO_FRAME_STRIDE = max(1, int(os.environ.get("VIDEO_FRAME_STRIDE", "1")))
+    DATA_DIR = os.environ.get("DATA_DIR", "data")
 
     # Restricciones de archivos
     ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
@@ -43,5 +45,5 @@ class Config:
     RETENTION_POLICY_HOURS_IMAGE = 48
     RETENTION_POLICY_HOURS_VIDEO = 24
     ENABLE_BACKUP = os.environ.get("ENABLE_BACKUP", "true").lower() == "true"
-    BACKUP_FOLDER = os.path.join("data", "backups")  # Fuera de static/ para no exponer respaldos vía web
-    CLEANUP_LOG_FILE = os.path.join("data", "cleanup_service.log")
+    BACKUP_FOLDER = os.path.join(DATA_DIR, "backups")  # Fuera de static/ para no exponer respaldos vía web
+    CLEANUP_LOG_FILE = os.path.join(DATA_DIR, "cleanup_service.log")

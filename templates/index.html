@@ -290,9 +290,9 @@
                        accept="image/png,image/jpeg,image/webp,video/mp4,video/avi,video/quicktime"
                        aria-describedby="file-name-display">
                 <i class="fa-solid fa-cloud-arrow-up upload-icon" aria-hidden="true"></i>
-                <h3 data-i18n="upload.dropTitle">Selecciona un archivo o arrástralo aquí</h3>
+                <h3 data-i18n="upload.dropTitle">Selecciona, arrastra o pega (Ctrl+V) un archivo</h3>
                 <p id="file-name-display" class="upload-hint" data-i18n="upload.hint" data-i18n-max="{{ max_size | default(100) }}">
-                    Formatos permitidos: JPG, PNG, WEBP, MP4, AVI, MOV (límite {{ max_size | default(100) }}&nbsp;MB).
+                    Formatos permitidos: JPG, PNG, WEBP, MP4, AVI, MOV (límite {{ max_size | default(100) }}&nbsp;MB). También puedes pegar una imagen con Ctrl+V.
                 </p>
             </div>
 
@@ -340,6 +340,16 @@
             <div>
                 <h2 id="results-title" class="section-heading" data-i18n="upload.resultsHeading">Resultados del análisis</h2>
                 <p class="section-subcopy" data-i18n="upload.resultsSubcopy">Comparación entre el archivo original y las detecciones generadas por el modelo YOLOv8.</p>
+            </div>
+            <div class="results-actions">
+                <a id="btn-download-result" href="#" download class="btn btn-secondary btn-compact is-hidden">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    <span data-i18n="upload.downloadResult">Descargar resultado</span>
+                </a>
+                <button type="button" id="btn-export-csv" class="btn btn-secondary btn-compact is-hidden">
+                    <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
+                    <span data-i18n="upload.exportCsv">Exportar CSV</span>
+                </button>
             </div>
         </div>
 
@@ -658,6 +668,26 @@
         handleFiles(this.files);
     });
 
+    // Pegado directo de imágenes desde el portapapeles (Ctrl+V)
+    document.addEventListener('paste', (event) => {
+        if (isAnalyzing) return;
+        const items = event.clipboardData && event.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i += 1) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+                const blob = items[i].getAsFile();
+                if (!blob) continue;
+                const ext = (blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+                const pastedFile = new File([blob], `clipboard_${Date.now()}.${ext}`, { type: blob.type });
+                const dt = new DataTransfer();
+                dt.items.add(pastedFile);
+                fileInput.files = dt.files;
+                handleFiles(dt.files);
+                break;
+            }
+        }
+    });
+
     clearFileBtn.addEventListener('click', resetFileSelection);
 
     uploadForm.addEventListener('submit', async (e) => {
@@ -793,18 +823,63 @@
         return badge;
     }
 
+    const btnDownloadResult = document.getElementById('btn-download-result');
+    const btnExportCsv = document.getElementById('btn-export-csv');
+
+    function sanitizeCsvCell(val) {
+        const str = String(val === null || val === undefined ? '' : val);
+        const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+        return `"${safe.replace(/"/g, '""')}"`;
+    }
+
+    if (btnExportCsv) {
+        btnExportCsv.addEventListener('click', () => {
+            if (!lastResultData || !Array.isArray(lastResultData.detecciones)) return;
+            const rows = [['Index', 'Class', 'Confidence_Percent', 'Media_Type']];
+            lastResultData.detecciones.forEach((det, idx) => {
+                rows.push([
+                    idx + 1,
+                    det.clase,
+                    Number(det.confianza).toFixed(2),
+                    lastResultData.es_video ? 'video' : 'image'
+                ]);
+            });
+            const csvText = rows.map((row) => row.map(sanitizeCsvCell).join(',')).join('\r\n');
+            const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `CarboScan_Report_${Date.now()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        });
+    }
+
     function renderResults(data, skipScroll) {
         lastResultData = data;
         const mediaOriginal = document.getElementById('media-original');
         const mediaResult = document.getElementById('media-result');
         const tableContainer = document.getElementById('table-container');
 
+        const resultUrl = `/static/results/${encodeURIComponent(data.nombre_resultado)}`;
         mediaOriginal.replaceChildren(
             createMediaNode(`/static/uploads/${encodeURIComponent(data.nombre_archivo)}`, tr('upload.origCard'), data.es_video)
         );
         mediaResult.replaceChildren(
-            createMediaNode(`/static/results/${encodeURIComponent(data.nombre_resultado)}`, tr('upload.modelCard'), data.es_video)
+            createMediaNode(resultUrl, tr('upload.modelCard'), data.es_video)
         );
+
+        if (btnDownloadResult) {
+            btnDownloadResult.href = resultUrl;
+            btnDownloadResult.download = data.nombre_resultado || 'CarboScan_Result';
+            btnDownloadResult.classList.remove('is-hidden');
+        }
+        if (btnExportCsv) {
+            const hasDets = Array.isArray(data.detecciones) && data.detecciones.length > 0;
+            btnExportCsv.classList.toggle('is-hidden', !hasDets);
+        }
 
         const detections = Array.isArray(data.detecciones) ? data.detecciones : [];
         const totalCount = Number(data.num_detecciones) || 0;

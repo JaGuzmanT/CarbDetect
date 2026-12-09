@@ -25,11 +25,12 @@ class YOLODetector:
     - PyTorch (.pt via Ultralytics): respaldo automático para entornos con GPU o desarrollo.
     """
 
-    def __init__(self, model_path, conf_threshold=0.25, iou_threshold=0.70, video_frame_stride=1):
+    def __init__(self, model_path, conf_threshold=0.25, iou_threshold=0.70, video_frame_stride=1, num_threads=2):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
         self.iou_threshold = iou_threshold
         self.video_frame_stride = max(1, int(video_frame_stride))
+        self.num_threads = max(1, int(num_threads))
 
         self.backend = None
         self.model = None
@@ -82,7 +83,10 @@ class YOLODetector:
                 self._ov_compiled = core.compile_model(
                     xml_path,
                     "CPU",
-                    {"PERFORMANCE_HINT": "LATENCY"},
+                    {
+                        "PERFORMANCE_HINT": "LATENCY",
+                        "INFERENCE_NUM_THREADS": self.num_threads,
+                    },
                 )
                 self._ov_output = self._ov_compiled.output(0)
                 self.backend = "openvino"

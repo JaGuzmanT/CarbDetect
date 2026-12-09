@@ -2,9 +2,13 @@
 <html lang="es" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#f5f4f0">
     <title>{% block title %}CarboScan AI{% endblock %}</title>
+    <meta name="description" content="Plataforma de visión computacional con YOLOv8 y OpenVINO para la detección no destructiva de carbonatación en imágenes y videos de concreto.">
+    <meta property="og:title" content="CarboScan AI | Detección de Carbonatación en Concreto">
+    <meta property="og:description" content="Inspección automatizada de núcleos de concreto tratados con fenolftaleína en fotografías y videos mediante aprendizaje profundo (ConcreteCARB, UMSNH).">
+    <meta property="og:type" content="website">
 
     <!-- Resolución síncrona de tema, idioma y clase .js antes del primer pintado -->
     <script>
@@ -47,7 +51,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Hoja de estilos principal -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/carboscan.css') }}?v=202702">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/carboscan.css') }}?v=202703">
     {% block extra_css %}{% endblock %}
 </head>
 <body data-page-title-key="{% block page_title_key %}title.home{% endblock %}">
@@ -120,42 +124,38 @@
     <footer class="site-footer">
         <div class="footer-container">
             <div class="footer-logos-top" aria-label="Instituciones participantes">
-                <span class="inst-logo-wrap motion-card">
+                <a href="https://www.umich.mx" target="_blank" rel="noopener noreferrer" class="inst-logo-wrap motion-card" title="Universidad Michoacana de San Nicolás de Hidalgo">
                     <img src="{{ url_for('static', filename='Images/UMSNH.jpg') }}"
                          alt="Universidad Michoacana de San Nicolás de Hidalgo"
-                         title="Universidad Michoacana de San Nicolás de Hidalgo"
                          width="96"
                          height="48"
                          loading="lazy"
                          decoding="async">
-                </span>
-                <span class="inst-logo-wrap motion-card">
+                </a>
+                <a href="https://www.umich.mx" target="_blank" rel="noopener noreferrer" class="inst-logo-wrap motion-card" title="Facultad de Ingeniería Civil — UMSNH">
                     <img src="{{ url_for('static', filename='Images/civil.jpg') }}"
                          alt="Facultad de Ingeniería Civil"
-                         title="Facultad de Ingeniería Civil"
                          width="96"
                          height="48"
                          loading="lazy"
                          decoding="async">
-                </span>
-                <span class="inst-logo-wrap motion-card">
+                </a>
+                <a href="https://www.siiia.com.mx" target="_blank" rel="noopener noreferrer" class="inst-logo-wrap motion-card" title="SIIIA MATH — Soluciones en Ingeniería">
                     <img src="{{ url_for('static', filename='Images/logo_siiia_w.png') }}?v=202701"
                          alt="SIIIA MATH"
-                         title="SIIIA MATH — Soluciones en Ingeniería"
                          width="120"
                          height="48"
                          loading="lazy"
                          decoding="async">
-                </span>
-                <span class="inst-logo-wrap motion-card">
+                </a>
+                <a href="https://secihti.mx/" target="_blank" rel="noopener noreferrer" class="inst-logo-wrap motion-card" title="SECIHTI">
                     <img src="{{ url_for('static', filename='Images/secihti.webp') }}"
                          alt="SECIHTI"
-                         title="SECIHTI"
                          width="136"
                          height="48"
                          loading="lazy"
                          decoding="async">
-                </span>
+                </a>
             </div>
 
             <div class="footer-bottom">
@@ -250,8 +250,8 @@
         </div>
     </aside>
 
-    <script src="{{ url_for('static', filename='js/i18n.js') }}?v=202702" defer></script>
-    <script src="{{ url_for('static', filename='js/app.js') }}?v=202702" defer></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}?v=202703" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v=202703" defer></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
