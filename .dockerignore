@@ -19,6 +19,7 @@ model/*.onnx
 tests/
 docs/
 README.md
+DEPLOYMENT.md
 
 # Temporales, respaldos y logs locales
 static/uploads/*
